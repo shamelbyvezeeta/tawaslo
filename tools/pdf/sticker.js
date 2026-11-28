@@ -30,6 +30,9 @@ const SPOT_WHITE = process.env.STICKER_WHITE_SPOT_NAME || 'White';
 const SPOT_CUT = process.env.STICKER_CUT_SPOT_NAME || 'CutContour';
 const LOGO = path.join(__dirname, '..', '..', 'web', 'brand', 'tawaslo-logo.png');
 const LOGO_RATIO = 236 / 900; // height / width of the logo asset
+// Sticker wording. HEADLINE sits between the logo and the QR; PILL is the call-to-action under the QR.
+const HEADLINE = 'عايز صاحب العربية؟';
+const PILL = 'امسح الكود وكلّمه فورًا';
 
 function qrMatrix(text) {
   const q = QRCode.create(text, { errorCorrectionLevel: STICKER.qr_ecc });
@@ -64,17 +67,19 @@ function scene({ url, serialLabel, bleed = 2 }) {
   const total = m.n + 2 * S.qr_quiet_modules;
   const mod = p.size / total;
   const qx = p.x + S.qr_quiet_modules * mod, qy = p.y + S.qr_quiet_modules * mod;
-  const logoW = 70;
+  const logoW = 50;
   const items = [
     { t: 'rect', x: -bleed, y: -bleed, w: W + 2 * bleed, h: H + 2 * bleed, fill: 'cream' },
     { t: 'rect', x: -bleed, y: S.band_y, w: W + 2 * bleed, h: H - S.band_y + bleed, fill: 'navy' },
-    { t: 'image', x: (W - logoW) / 2, y: 8, w: logoW, h: logoW * LOGO_RATIO },
+    { t: 'image', x: (W - logoW) / 2, y: 5, w: logoW, h: logoW * LOGO_RATIO },
+    // Headline: tells passers-by what the code is for (large, high-contrast).
+    { t: 'text', x: W / 2, y: 25, text: HEADLINE, font: 'alexandria-bold', size: 15, fill: 'navy', align: 'center' },
     // Sky-blue corner brackets frame the scan area (outside the quiet zone).
     ...brackets(p.x - 2, p.y - 2, p.size + 4, 9, 1.3),
     { t: 'rect', x: p.x, y: p.y, w: p.size, h: p.size, r: p.radius, fill: 'white' },
     { t: 'qr', x: qx, y: qy, mod, runs: qrRuns(m) },
     { t: 'rect', x: 17, y: 107.6, w: 56, h: 7.4, r: 3.7, fill: 'coral' },
-    { t: 'text', x: W / 2, y: 107.6 + 7.4 / 2, text: 'امسح الكود  ·  SCAN ME', font: 'manrope-extrabold', size: 9.5, fill: 'navy', align: 'center' },
+    { t: 'text', x: W / 2, y: 107.6 + 7.4 / 2, text: PILL, font: 'manrope-extrabold', size: 9.5, fill: 'navy', align: 'center' },
     { t: 'text', x: 6, y: S.band_y + (H - S.band_y) / 2 - 0.6, text: 'Scan & connect', font: 'manrope-extrabold', size: 9, fill: 'cream', align: 'left' },
     { t: 'text', x: W - 6, y: S.band_y + (H - S.band_y) / 2 - 0.6, text: serialLabel, font: 'manrope-bold', size: 7.5, fill: 'coral', align: 'right' },
   ];

@@ -11,7 +11,8 @@ const { CODE_RE } = require('./codes');
 
 const ROOT = path.join(__dirname, '..', '..');
 
-const STATUSES = ['active', 'hidden', 'retired'];
+// unassigned = a code made in advance (blank sticker printed, not given to anyone yet): no personal data.
+const STATUSES = ['active', 'hidden', 'retired', 'unassigned'];
 const RECORD_FIELDS = ['status', 'name', 'whatsapp', 'links', 'backup_label', 'backup_whatsapp', 'away_message', 'consent_confirmed', 'consent_date'];
 const PERSONAL_FIELDS = ['name', 'whatsapp', 'links', 'backup_label', 'backup_whatsapp', 'away_message'];
 const SITE_FIELDS = ['public_base_url', 'support_phone', 'support_email', 'default_currency'];
@@ -172,11 +173,11 @@ function validateRecord(code, d) {
   }
   if (d.links !== undefined && d.links !== null && d.links !== '' && !Array.isArray(d.links)) E('"links" must be a list: [ "https://…", "https://…" ]');
 
-  if (r.status === 'retired') {
-    // Retirement = erasure from the current record.
+  if (r.status === 'retired' || r.status === 'unassigned') {
+    // Retirement = erasure from the current record. Unassigned = blank code waiting for its owner.
     for (const k of PERSONAL_FIELDS) {
       const v = d[k];
-      if (Array.isArray(v) ? v.length : !empty(v)) E(`this record is retired, so "${k}" must be erased (set it to ""${k === 'links' ? ' or []' : ''})`);
+      if (Array.isArray(v) ? v.length : !empty(v)) E(`this record is ${r.status}, so "${k}" must be empty (set it to ""${k === 'links' ? ' or []' : ''})`);
     }
     Object.assign(r, { name: '', backup_label: '', away_message: '' });
   } else if (r.status === 'active' || r.status === 'hidden') {

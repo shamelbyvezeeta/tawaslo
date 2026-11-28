@@ -32,7 +32,7 @@ function build({ root = ROOT, out = path.join(ROOT, '_site'), env = process.env,
   write(path.join(out, 'index.html'), R.homePage({ base: base.path, lang: 'ar' }));
   write(path.join(out, 'en', 'index.html'), R.homePage({ base: base.path, lang: 'en' }));
   write(path.join(out, '404.html'), R.notFoundPage({ base: base.path, site: r.site }));
-  const stats = { active: 0, hidden: 0, retired: 0 };
+  const stats = { active: 0, hidden: 0, retired: 0, unassigned: 0 };
   for (const rec of r.records) {
     stats[rec.status]++;
     const dir = path.join(out, 'q', rec.code);
@@ -42,10 +42,10 @@ function build({ root = ROOT, out = path.join(ROOT, '_site'), env = process.env,
       // but their page contains NO name and NO phone number.
       write(file, rec.status === 'active'
         ? R.contactPage(rec, { base: base.path, lang })
-        : R.inactivePage(rec.code, { base: base.path, lang, site: r.site }));
+        : R.inactivePage(rec.code, { base: base.path, lang, site: r.site, unassigned: rec.status === 'unassigned' }));
     }
   }
-  if (!quiet) console.log(`🏗  Built ${out} for ${base.url} (address from ${base.source}): ${stats.active} active, ${stats.hidden} hidden, ${stats.retired} retired.`);
+  if (!quiet) console.log(`🏗  Built ${out} for ${base.url} (address from ${base.source}): ${stats.active} active, ${stats.hidden} hidden, ${stats.retired} retired, ${stats.unassigned} unassigned.`);
   return { base, records: r.records, site: r.site, stats, out };
 }
 

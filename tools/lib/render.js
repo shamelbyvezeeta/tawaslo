@@ -110,17 +110,19 @@ function contactPage(rec, { base, lang }) {
   return page({ base, lang, title: `${t.page_title} · Tawaslo`, altHref: lang === 'ar' ? `${self}en/` : self, body });
 }
 
-/** Hidden / retired: no name, no number, no links. */
-function inactivePage(code, { base, lang, site }) {
+/** Hidden / retired / unassigned: no name, no number, no links. */
+function inactivePage(code, { base, lang, site, unassigned = false }) {
   const t = I18N[lang];
+  const title = unassigned ? t.unassigned_title : t.inactive_title;
+  const text = unassigned ? t.unassigned_text : t.inactive_text;
   const self = `${base}/q/${code}/`;
   const body = `<article class="vcard state">
   <div class="ico">${icon('pause')}</div>
-  <h1>${esc(t.inactive_title)}</h1>
-  <p>${esc(t.inactive_text)}</p>
+  <h1>${esc(title)}</h1>
+  <p>${esc(text)}</p>
   ${supportButtons(site, t)}
 </article>`;
-  return page({ base, lang, title: `${t.inactive_title} · Tawaslo`, altHref: lang === 'ar' ? `${self}en/` : self, body });
+  return page({ base, lang, title: `${title} · Tawaslo`, altHref: lang === 'ar' ? `${self}en/` : self, body });
 }
 
 function homePage({ base, lang }) {

@@ -40,6 +40,7 @@ function manageRecord(input, { root = ROOT } = {}) {
     next = { status: 'retired', name: '', whatsapp: '', links: [], backup_label: '', backup_whatsapp: '', away_message: '', consent_confirmed: false, consent_date: '' };
   } else {
     if (status === 'retired') fail(`record ${code} is retired: its details were erased and it cannot be reused. Use "Add record" to create a new code`);
+    if (status === 'unassigned') fail(`record ${code} is a blank (unassigned) code: fill in its details from the admin site (tawaslo.github.io/admin)`);
     next = {
       status, name: cleanName(cur.name), whatsapp: mobile(cur.whatsapp), links: Array.isArray(cur.links) ? cur.links : [],
       backup_label: cleanName(cur.backup_label), backup_whatsapp: mobile(cur.backup_whatsapp), away_message: String(cur.away_message ?? '').trim(),

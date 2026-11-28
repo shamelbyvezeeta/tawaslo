@@ -16,7 +16,7 @@ function validate(root = ROOT, { quiet = false } = {}) {
       errors.forEach((e, i) => console.log(`  ${i + 1}. ${e}`));
     } else {
       const c = (st) => r.records.filter((x) => x.status === st).length;
-      console.log(`✅ All good: ${r.records.length} record(s) — ${c('active')} active, ${c('hidden')} hidden, ${c('retired')} retired.`);
+      console.log(`✅ All good: ${r.records.length} record(s) — ${c('active')} active, ${c('hidden')} hidden, ${c('retired')} retired, ${c('unassigned')} unassigned.`);
     }
   }
   return { records: r.records, warnings: r.warnings, site: s.site, errors };

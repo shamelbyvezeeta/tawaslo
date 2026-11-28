@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 // Generates sticker print files into _stickers/ (NOT published on the website).
-//   npm run stickers                  → every active and hidden record
+//   npm run stickers                  → every active, hidden and unassigned record
 //   npm run stickers -- --code 7KQ2M9XH4D,ABCD123456
 // The files contain ONLY the QR (page address) and the code — never a name or phone number.
 // Per record (folder _stickers/<CODE>/):

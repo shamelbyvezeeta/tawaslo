@@ -77,7 +77,7 @@ You normally never edit these files, but this is what the forms write in `record
 
 | Field | Values |
 |---|---|
-| `status` | `active` (page on), `hidden` (page off), `retired` (closed, data erased) |
+| `status` | `active` (page on), `hidden` (page off), `retired` (closed, data erased), `unassigned` (blank code made in advance, no data yet) |
 | `name` | display name only — e.g. `"Ahmed M."` |
 | `whatsapp` | `"+201XXXXXXXXX"` or `""` (links only) |
 | `links` | list of up to 5 `https://` addresses, or `[]` (WhatsApp only) |
@@ -86,4 +86,10 @@ You normally never edit these files, but this is what the forms write in `record
 | `consent_confirmed` | `true` for active/hidden |
 | `consent_date` | `"YYYY-MM-DD"` for active/hidden |
 
-All personal fields are empty when retired. Any other field is refused. If someone edits a file by hand and makes a mistake, the **Publish website** run fails, explains the problem, and the live site stays unchanged.
+All personal fields are empty when retired or unassigned. Any other field is refused. If someone edits a file by hand and makes a mistake, the **Publish website** run fails, explains the problem, and the live site stays unchanged.
+
+## Admin site (easiest)
+Everything above can also be done from the admin site: **https://tawaslo.github.io/admin/**
+- **Generate codes in bulk:** make e.g. 50 blank codes at once (status `unassigned`), download all the stickers, print them, and hand them out.
+  A blank sticker's page says "this sticker isn't set up yet" until you fill in its owner's details.
+- **Fill in a blank code:** open it from *Customers → Available*, enter the details, save → the page goes live.

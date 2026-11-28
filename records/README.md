@@ -8,7 +8,7 @@ Use the GitHub Actions forms — you don't need to edit these files:
 
 | Field | What it is |
 |---|---|
-| `status` | `active` (page on) / `hidden` (page off, data kept) / `retired` (stopped for good, data erased) |
+| `status` | `active` (page on) / `hidden` (page off, data kept) / `retired` (stopped for good, data erased) / `unassigned` (blank code printed in advance; the page says "not set up yet") |
 | `name` | Display name only, e.g. "Ahmed M." |
 | `whatsapp` | Egyptian mobile (010/011/012/015) for WhatsApp messages — or `""` for **links only** |
 | `links` | Up to 5 https links the person wants to show (Instagram, Facebook, TikTok, website, Google Maps…) — or `[]` for **WhatsApp only** |
