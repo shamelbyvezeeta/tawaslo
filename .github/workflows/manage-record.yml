@@ -1,0 +1,96 @@
+# Actions tab → "Manage record" → Run workflow.
+#   update-details  change name / WhatsApp / links / backup contact / away note (needs fresh consent + date).
+#                   Empty field = keep it. Type a single "-" to REMOVE it (e.g. WhatsApp "-" → links only).
+#   hide            turn the page OFF (the customer asked to pause it) — details are kept
+#   reactivate      turn the page ON again
+#   retire          permanently stop the code and ERASE all personal details from the record
+# Then the website is republished. The QR sticker never needs reprinting for these changes.
+#
+# Privacy: form values are read privately by tools/manage-record.js — never put them in env:/run: lines.
+name: Manage record
+
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: "Record code (10 characters, e.g. 7KQ2M9XH4D)"
+        required: true
+        type: string
+      action:
+        description: "What to do (hide = turn OFF, reactivate = turn ON)"
+        required: true
+        type: choice
+        options: [update-details, hide, reactivate, retire]
+      name:
+        description: "update-details: new display name (empty = keep)"
+        required: false
+        type: string
+      whatsapp:
+        description: "update-details: new WhatsApp mobile (empty = keep, - = remove → links only)"
+        required: false
+        type: string
+      links:
+        description: "update-details: new list of links, replaces the old list (empty = keep, - = remove all)"
+        required: false
+        type: string
+      backup_label:
+        description: "update-details: backup contact label (empty = keep, - = remove)"
+        required: false
+        type: string
+      backup_whatsapp:
+        description: "update-details: backup contact WhatsApp (empty = keep, - = remove)"
+        required: false
+        type: string
+      away_message:
+        description: "update-details: away note (empty = keep, - = remove)"
+        required: false
+        type: string
+      consent_confirmed:
+        description: "update-details only: I confirm the person agreed to publish the new details"
+        required: false
+        type: boolean
+        default: false
+      consent_date:
+        description: "update-details only: date the person agreed (YYYY-MM-DD)"
+        required: false
+        type: string
+
+concurrency:
+  group: records
+  cancel-in-progress: false
+
+jobs:
+  change:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --omit=dev
+      - id: change
+        name: Change record (values read privately from the form)
+        run: node tools/manage-record.js
+      - name: Save to repository
+        env:
+          CODE: ${{ steps.change.outputs.code }}
+          ACTION: ${{ steps.change.outputs.action }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "records/$CODE.json"
+          git commit -q -m "Record $CODE: $ACTION"
+          git push -q origin HEAD:main
+
+  publish:
+    needs: change
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publish.yml
